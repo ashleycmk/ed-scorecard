@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Readiness Scorecard | Blane Canada AI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1B1B1B;
+      --accent: #1a5632;
+      --accent-light: #e8f5ee;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #1B1B1B;
+      --text-light: #555555;
+      --border: #e0e0e0;
+      --radius: 8px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+      --max-width: 640px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 24px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      background: var(--border);
+      height: 4px;
+      width: 100%;
+    }
+    .progress-bar {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Welcome Screen */
+    .welcome-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+    }
+    .welcome-card h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .welcome-card p {
+      color: var(--text-light);
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+    .welcome-features {
+      list-style: none;
+      margin: 20px 0;
+    }
+    .welcome-features li {
+      padding: 8px 0;
+      padding-left: 28px;
+      position: relative;
+      font-size: 14px;
+      color: var(--text-light);
+    }
+    .welcome-features li::before {
+      content: "\2713";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: white;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-group .error {
+      border-color: #dc2626;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+    .btn-secondary:hover { background: var(--accent-light); }
+    .btn-cta {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      padding: 16px 32px;
+      font-size: 16px;
+    }
+    .btn-cta:hover { opacity: 0.9; }
+
+    /* Question Screen */
+    .question-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .question-meta {
+      font-size: 12px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .question-text {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      line-height: 1.3;
+    }
+    .question-hint {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    /* Answer Options */
+    .options { list-style: none; }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 15px;
+      font-family: inherit;
+      line-height: 1.4;
+      color: var(--text);
+      min-height: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .option.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      font-weight: 600;
+    }
+
+    /* Multi-select */
+    .multi-hint {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    .option.multi.selected::before {
+      content: "\2713 ";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Navigation */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+    }
+    .nav-row .btn { flex: 1; }
+    .btn-back {
+      background: transparent;
+      color: var(--text-light);
+      border: 1.5px solid var(--border);
+      flex: 0 0 auto;
+      padding: 14px 20px;
+    }
+    .btn-back:hover { background: var(--bg); }
+
+    /* Results Screen */
+    .results-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .score-display {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .score-number {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .score-max {
+      font-size: 18px;
+      color: var(--text-light);
+    }
+    .score-tier {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 20px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .tier-description {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 15px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* Category Breakdown */
+    .breakdown-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .category-bar {
+      margin-bottom: 16px;
+    }
+    .category-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .category-label span:first-child { font-weight: 600; }
+    .category-label span:last-child { color: var(--text-light); }
+    .bar-track {
+      background: var(--bg);
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent);
+      transition: width 1s ease;
+    }
+
+    /* Recommendations */
+    .rec-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .rec-card h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .rec-list {
+      list-style: none;
+    }
+    .rec-list li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: 14px;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+    .rec-list li::before {
+      content: "\2192";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--primary);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+    .cta-section h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .cta-section p {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .btn-cta-light {
+      display: inline-block;
+      padding: 14px 32px;
+      background: white;
+      color: var(--primary);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn-cta-light:hover { opacity: 0.9; }
+
+    /* Weakest area callout */
+    .weakest-callout {
+      background: #fef3c7;
+      border-left: 4px solid #d97706;
+      padding: 16px 20px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-top: 20px;
+    }
+    .weakest-callout strong { color: #92400e; }
+    .weakest-callout p { font-size: 14px; color: #78350f; line-height: 1.5; margin: 0; }
+
+    /* Pain point emphasis */
+    .pain-stat {
+      font-size: 13px;
+      color: var(--text-light);
+      padding: 6px 0;
+      padding-left: 24px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .pain-stat::before {
+      content: "\2192";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Open-ended textarea */
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: white;
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Bar color states */
+    .bar-fill.bar-danger { background: #b45309; }
+    .bar-fill.bar-warning { background: #d97706; }
+    .bar-fill.bar-good { background: #059669; }
+
+    /* Social proof bar */
+    .social-proof {
+      text-align: center;
+      padding: 16px 20px;
+      background: var(--accent-light);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .social-proof strong { color: var(--accent); }
+
+    /* Share button */
+    .share-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-share {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .btn-share:hover { border-color: var(--accent); background: var(--accent-light); }
+    .btn-share.copied { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+    /* Urgency badge */
+    .urgency-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      margin-top: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Progress text */
+    .progress-text {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .progress-text.visible { opacity: 1; }
+
+    /* Benchmark text in breakdown */
+    .benchmark-text {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen.active { animation: fadeIn 0.3s ease; }
+
+    /* Privacy note */
+    .privacy-note {
+      font-size: 11px;
+      color: var(--text-light);
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>BLANE CANADA AI</h1>
+    <p>In partnership with Next Move Group</p>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-text" id="progressText"></div>
+
+  <div class="container">
+
+    <!-- SCREEN: Welcome -->
+    <div class="screen active" id="screen-welcome">
+      <div class="welcome-card">
+        <h2>Discover Your AI Readiness Score</h2>
+        <p>Not sure where to start with AI? You're not alone. This quick scorecard shows you where the biggest opportunities are, what to focus on first, and how your organization compares to others in economic development.</p>
+        <ul class="welcome-features">
+          <li>12 questions, about 3 minutes</li>
+          <li>Built specifically for economic development professionals</li>
+          <li>Personalized results with your next 3 steps</li>
+          <li>No jargon, no judgment, just clarity</li>
+        </ul>
+        <hr style="border:none; border-top:1px solid var(--border); margin: 24px 0;">
+        <div class="form-group">
+          <label for="input-name">Your Name</label>
+          <input type="text" id="input-name" placeholder="First and last name" autocomplete="name">
+          <div class="error-msg" id="err-name">Please enter your name.</div>
+        </div>
+        <div class="form-group">
+          <label for="input-email">Work Email</label>
+          <input type="email" id="input-email" placeholder="you@yourorg.com" autocomplete="email">
+          <div class="error-msg" id="err-email">Please enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <label for="input-org">Organization</label>
+          <input type="text" id="input-org" placeholder="Your organization's name" autocomplete="organization">
+          <div class="error-msg" id="err-org">Please enter your organization name.</div>
+        </div>
+        <button class="btn btn-primary" onclick="startAssessment()">Start the Scorecard</button>
+        <p class="privacy-note">Your information is kept confidential and never shared with third parties.</p>
+      </div>
+    </div>
+
+    <!-- SCREEN: Questions (dynamic) -->
+    <div class="screen" id="screen-question">
+      <div class="question-card">
+        <div class="question-meta" id="q-meta"></div>
+        <div class="question-text" id="q-text"></div>
+        <div class="question-hint" id="q-hint" style="display:none;"></div>
+        <div id="q-options"></div>
+        <div class="nav-row">
+          <button class="btn btn-back" onclick="prevQuestion()">Back</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: Results -->
+    <div class="screen" id="screen-results">
+      <div class="results-card">
+        <div class="score-display">
+          <div class="score-number" id="r-score">0</div>
+          <div class="score-max">out of 280</div>
+          <div class="score-tier" id="r-tier"></div>
+        </div>
+        <div class="tier-description" id="r-desc"></div>
+
+        <div class="breakdown-title">Your Breakdown</div>
+        <div id="r-breakdown"></div>
+      </div>
+
+      <div class="rec-card">
+        <h3>Your Next 3 Steps</h3>
+        <p id="r-steps-title" style="font-size: 14px; color: var(--text-light); margin-bottom: 12px;"></p>
+        <ul class="rec-list" id="r-recs"></ul>
+      </div>
+
+      <div class="rec-card" id="r-weakest" style="display:none;">
+        <div class="weakest-callout">
+          <p><strong id="r-weakest-title"></strong></p>
+          <p id="r-weakest-insight" style="margin-top: 8px;"></p>
+        </div>
+      </div>
+
+      <div class="rec-card">
+        <h3>Where Organizations Like Yours Stand</h3>
+        <ul class="rec-list">
+          <li><strong>68%</strong> of small businesses now use AI in some capacity &mdash; but only <strong>1%</strong> have mature deployments that deliver real value (U.S. Chamber of Commerce, 2025)</li>
+          <li><strong>74%</strong> of organizations would adopt AI faster with clearer evidence of ROI. The barrier isn't willingness &mdash; it's knowing where to start (PayPal / Reimagine Main Street, 2025)</li>
+          <li><strong>77%</strong> of organizations using AI have no written policy, leaving them exposed to data risks and inconsistent results (Digital Applied, 2026)</li>
+          <li><strong>61%</strong> say data limitations are their biggest barrier to AI. Most don't need more data &mdash; they need better access to what they already have (PwC, 2025)</li>
+        </ul>
+      </div>
+
+      <div class="social-proof" id="r-social-proof">
+        <strong>500+ economic development professionals</strong> have assessed their AI readiness. Now you know where you stand too.
+        <div class="share-row">
+          <button class="btn-share" onclick="copyScore()">
+            <span id="share-icon">&#128203;</span> Copy Shareable Post
+          </button>
+          <button class="btn-share" onclick="shareLinkedIn()">
+            <span>in</span> Post to LinkedIn
+          </button>
+        </div>
+      </div>
+
+      <div class="cta-section" style="background: var(--accent);" id="r-cta">
+        <h3 id="cta-headline">Everyone's Talking About AI. Now You Know Where You Stand.</h3>
+        <p id="cta-body">But knowing where you stand and knowing <strong>where to start</strong> are two different things. That's the hard part, and it's exactly what the <strong>AI Opportunity Assessment</strong> solves.</p>
+        <p>We diagnose your organization across four dimensions: operations, goals, team readiness, and guardrails. We deliver a <strong>prioritized roadmap</strong> showing exactly where AI will have the biggest impact, which opportunities bring the highest return, and where to invest first.</p>
+        <p style="margin-bottom: 20px;">The roadmap is yours to keep, whether you work with us or not.</p>
+        <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" class="btn-cta-light" id="btn-book">Book a 30-Minute Discovery Call</a>
+        <p style="opacity: 0.8; font-size: 12px; margin-top: 12px;" id="cta-subtext">We learn your situation, you learn how the assessment works. No pressure, no pitch.</p>
+        <div class="urgency-badge" id="cta-urgency">We work with a small number of organizations at a time to ensure quality</div>
+      </div>
+
+      <div class="footer">
+        <p>&copy; 2026 Blane Canada AI &middot; <a href="https://blanecanada.com">blanecanada.com</a></p>
+        <p>In partnership with <a href="https://bethemovement.us">Next Move Group</a></p>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+// ─── CONFIGURATION ───────────────────────────────
+const CONFIG = {
+  // Supabase (optional, uncomment and fill in to enable data persistence)
+  // supabaseUrl: 'https://xkfkuzltopcpciusvikx.supabase.co',
+  // supabaseKey: 'YOUR_ANON_KEY_HERE',
+
+  calLink: 'https://cal.com/team/blanecanada/discoverycall',
+};
+
+// ─── QUESTIONS ───────────────────────────────────
+// Order follows "aha moment" pattern: start positive → escalate to gaps → end aspirational
+const QUESTIONS = [
+  // START POSITIVE — easy wins, build momentum
+  {
+    id: 'tools',
+    section: 'Team & Culture',
+    sectionNum: 1,
+    text: 'Which AI tools does your team currently use?',
+    hint: 'Select all that apply.',
+    type: 'multi',
+    maxPoints: 30,
+    category: 'team',
+    options: [
+      { text: 'ChatGPT, Claude, or similar AI assistants', points: 5 },
+      { text: 'AI features built into our CRM or software', points: 5 },
+      { text: 'AI-powered search or research tools', points: 5 },
+      { text: 'AI transcription or note-taking (Otter, Fireflies, etc.)', points: 5 },
+      { text: 'AI writing or content tools', points: 5 },
+      { text: 'AI automation (Zapier AI, Make, etc.)', points: 5 },
+      { text: 'None, we haven\'t started using AI tools yet', points: 0, exclusive: true },
+    ]
+  },
+  {
+    id: 'impact',
+    section: 'Strategy & Leadership',
+    sectionNum: 1,
+    text: 'Where would AI have the biggest impact in your organization?',
+    hint: 'Select up to 2 areas.',
+    type: 'multi',
+    maxPoints: 40,
+    maxSelections: 2,
+    category: 'strategy',
+    options: [
+      { text: 'Responding to RFIs and prospect inquiries', points: 20 },
+      { text: 'Business retention and expansion tracking', points: 20 },
+      { text: 'CEDS or strategic planning analysis', points: 18 },
+      { text: 'Grant compliance and reporting', points: 18 },
+      { text: 'Board and stakeholder reporting', points: 15 },
+      { text: 'Workforce development alignment', points: 15 },
+      { text: 'Marketing your region to site selectors', points: 12 },
+      { text: 'General staff productivity and admin burden', points: 10 },
+      { text: 'Not sure yet', points: 0, exclusive: true },
+    ]
+  },
+  {
+    id: 'leadership',
+    section: 'Strategy & Leadership',
+    sectionNum: 1,
+    text: 'How does your leadership view AI?',
+    type: 'single',
+    maxPoints: 30,
+    category: 'strategy',
+    options: [
+      { text: 'Actively championing AI adoption. It\'s a stated priority', points: 30 },
+      { text: 'Supportive but wants to see ROI before investing', points: 22 },
+      { text: 'Neutral. Open to it but not driving it', points: 14 },
+      { text: 'Skeptical or cautious about AI', points: 6 },
+      { text: 'AI hasn\'t been discussed at the leadership level', points: 2 },
+    ]
+  },
+  // ESCALATE TO GAPS — reveal where they're behind
+  {
+    id: 'rfi',
+    section: 'Operations & Processes',
+    sectionNum: 2,
+    text: 'How does your team handle RFI responses?',
+    hint: 'Think about your most recent Request for Information from a site selector or prospect.',
+    type: 'single',
+    maxPoints: 25,
+    category: 'operations',
+    options: [
+      { text: 'Centralized system with templates, and we respond in under 2 hours', points: 25 },
+      { text: 'Mostly organized. One person leads, takes a few hours', points: 18 },
+      { text: 'Multiple staff pulling from multiple systems. Takes 10+ hours', points: 10 },
+      { text: 'It\'s a scramble every time. We start from scratch', points: 4 },
+    ]
+  },
+  {
+    id: 'bre',
+    section: 'Operations & Processes',
+    sectionNum: 2,
+    text: 'How do you track business retention and expansion visits?',
+    hint: 'How are BRE visit notes, follow-ups, and risk signals managed?',
+    type: 'single',
+    maxPoints: 25,
+    category: 'operations',
+    options: [
+      { text: 'Dedicated CRM with automated follow-up triggers and risk alerts', points: 25 },
+      { text: 'CRM or database. We log visits but follow-ups are manual', points: 18 },
+      { text: 'Spreadsheets or shared docs. Inconsistent updates', points: 10 },
+      { text: 'Individual notes or memory. No shared system', points: 4 },
+    ]
+  },
+  {
+    id: 'board',
+    section: 'Operations & Processes',
+    sectionNum: 2,
+    text: 'How long does it take to assemble a board report?',
+    hint: 'From starting data collection to having a presentation-ready report.',
+    type: 'single',
+    maxPoints: 25,
+    category: 'operations',
+    options: [
+      { text: 'Hours. We have automated dashboards that pull the data', points: 25 },
+      { text: 'A few days. Structured process, mostly straightforward', points: 18 },
+      { text: '1-2 weeks. Pulling manually from multiple systems', points: 10 },
+      { text: 'It\'s a major project every quarter', points: 4 },
+    ]
+  },
+  {
+    id: 'systems',
+    section: 'Data & Systems',
+    sectionNum: 2,
+    text: 'How many disconnected systems does your team use daily?',
+    hint: 'Count CRM, project tracking, financial systems, grant portals, spreadsheets, email, etc.',
+    type: 'single',
+    maxPoints: 25,
+    category: 'data',
+    options: [
+      { text: '1 integrated system handles most of our work', points: 25 },
+      { text: '2 systems that sync or share data', points: 18 },
+      { text: '3-4 systems. Mostly manual data transfer between them', points: 8 },
+      { text: '5+ systems. Data rarely matches across them', points: 2 },
+      { text: 'I\'m honestly not sure', points: 5 },
+    ]
+  },
+  // DEEPEN THE GAP — policy, barriers, budget reality
+  {
+    id: 'policy',
+    section: 'Team & Culture',
+    sectionNum: 3,
+    text: 'Does your organization have AI policies or guidelines?',
+    type: 'single',
+    maxPoints: 25,
+    category: 'team',
+    options: [
+      { text: 'Yes, formal, documented policies in place', points: 25 },
+      { text: 'Informal guidelines or best practices shared among staff', points: 18 },
+      { text: 'We\'re currently discussing or developing them', points: 12 },
+      { text: 'Planning to create them soon', points: 8 },
+      { text: 'No policies and no current plans', points: 2 },
+    ]
+  },
+  {
+    id: 'barrier',
+    section: 'Team & Culture',
+    sectionNum: 3,
+    text: 'What is the biggest barrier to AI adoption in your organization?',
+    type: 'single',
+    maxPoints: 30,
+    category: 'team',
+    options: [
+      { text: 'No major barriers. We\'re actively implementing', points: 30 },
+      { text: 'Data security or compliance concerns', points: 20 },
+      { text: 'Leadership needs to be convinced of the value', points: 20 },
+      { text: 'Staff are uncomfortable or resistant to change', points: 15 },
+      { text: 'Budget constraints', points: 10 },
+      { text: 'We don\'t know where to start', points: 10 },
+      { text: 'We\'ve tried new technology before and it didn\'t stick', points: 5 },
+    ]
+  },
+  {
+    id: 'finance',
+    section: 'Strategy & Leadership',
+    sectionNum: 3,
+    text: 'How would you describe your organization\'s ability to invest in new technology?',
+    hint: 'Think about budget flexibility for tools, training, and process improvements.',
+    type: 'single',
+    maxPoints: 25,
+    category: 'strategy',
+    options: [
+      { text: 'We have dedicated budget for technology and innovation initiatives', points: 25 },
+      { text: 'Budget exists, but technology competes with other priorities for funding', points: 18 },
+      { text: 'Very tight budget \u2014 every new investment needs strong ROI justification', points: 10 },
+      { text: 'Operating on minimal budget. New technology investments aren\'t realistic right now', points: 4 },
+    ]
+  },
+  // CLOSE — demographic + open-ended
+  {
+    id: 'orgtype',
+    section: 'About Your Organization',
+    sectionNum: 4,
+    text: 'What type of organization are you?',
+    hint: 'This helps us tailor your results.',
+    type: 'single',
+    maxPoints: 0,
+    category: 'demo',
+    options: [
+      { text: 'Economic Development Organization (EDO)', points: 0 },
+      { text: 'Chamber of Commerce', points: 0 },
+      { text: 'Regional Development Authority', points: 0 },
+      { text: 'County or Municipal Government', points: 0 },
+      { text: 'Workforce Development Board', points: 0 },
+      { text: 'State Economic Development Agency', points: 0 },
+      { text: 'Other', points: 0 },
+    ]
+  },
+  {
+    id: 'openquestion',
+    section: 'Your Questions',
+    sectionNum: 4,
+    text: 'What\'s the biggest question you have about AI that we haven\'t covered?',
+    hint: 'Optional \u2014 share anything you\'re wondering about, struggling with, or curious about. We read every response.',
+    type: 'text',
+    maxPoints: 0,
+    category: 'demo',
+    options: []
+  },
+];
+
+// ─── RESULTS TIERS ──────────────────────────────
+const TIERS = [
+  {
+    min: 225, label: 'AI Leader',
+    desc: 'You\'re operating ahead of the vast majority of organizations in economic development. You\'ve made AI a strategic priority, and it shows in your systems, your team, and your leadership. The question now isn\'t whether to invest in AI \u2014 it\'s how to accelerate what\'s already working and stay ahead.',
+    color: '#059669',
+    encouragement: 'You\'re ahead. Here\'s how to stay there:',
+    steps: [
+      '<strong>Audit your current AI tools for integration gaps.</strong> Most organizations at your level use 3\u20135 tools that don\'t talk to each other \u2014 connecting them multiplies their value (McKinsey, 2025)',
+      '<strong>Document your wins with specific metrics</strong> \u2014 hours saved, costs reduced, decisions improved. These become your business case for the next investment AND proof points for your board',
+      '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> We\'ll review your scorecard results, identify which implementations deliver the highest return next, and build a prioritized roadmap \u2014 yours to keep whether you work with us or not. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
+    ],
+  },
+  {
+    min: 155, label: 'Building Momentum',
+    desc: 'You\'ve started moving, and that matters. You have pieces in place that most organizations are still building. But here\'s the reality: momentum without direction means effort without results. The gap between "using AI" and "getting real ROI from AI" is where most organizations stall.',
+    color: '#1a7a4a',
+    encouragement: 'You have momentum. Turn it into results:',
+    steps: [
+      '<strong>Pick your single biggest time-wasting workflow and redesign it</strong> before selecting any new tool. Workflow redesign delivers higher ROI than tool adoption alone (McKinsey, 2025)',
+      '<strong>Set one measurable 90-day goal:</strong> "reduce board report prep from 2 weeks to 2 days" or "cut RFI response time by 50%." Specific targets create accountability',
+      '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> We\'ll review your scorecard results, map your specific bottlenecks in priority order, and show you where to focus first for measurable results within 90 days. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
+    ],
+  },
+  {
+    min: 85, label: 'Falling Behind',
+    desc: 'While you\'ve been figuring out where to start, peer organizations have been moving. That\'s not a judgment \u2014 it\'s the reality of a market that\'s accelerating fast. Your staff is spending hours on tasks that AI handles in minutes. Your board is asking about AI and getting unclear answers. The good news: organizations at this stage see the most dramatic improvements because the low-hanging fruit hasn\'t been picked yet. But waiting longer makes the gap harder to close.',
+    color: '#d97706',
+    encouragement: 'The gap is growing. Here\'s how to close it:',
+    steps: [
+      '<strong>This week: list the 3 tasks that eat the most staff time.</strong> These are your quick wins \u2014 the places where AI saves time immediately, no big investment required',
+      '<strong>Try one AI tool for something simple this month</strong> \u2014 drafting a board report, summarizing meeting notes, responding to an RFI. Let results build confidence across your team',
+      '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> We\'ll review your scorecard, diagnose your organization across four dimensions, and give you a prioritized roadmap \u2014 which bottlenecks to fix first, in what order, and what the ROI looks like. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
+    ],
+  },
+  {
+    min: 0, label: 'At Risk',
+    desc: 'Your organization is significantly behind in AI readiness, and every month that passes widens the gap. Staff are doing manually what AI could handle in minutes. Boards are asking about AI and getting unclear answers. Peer organizations are pulling ahead. This isn\'t about being bad at technology \u2014 it\'s about not having a clear starting point. That\'s fixable, but it needs to happen now.',
+    color: '#b45309',
+    encouragement: 'You need a starting point. Here it is:',
+    steps: [
+      '<strong>Don\'t try to learn AI \u2014 start by listing your pain points.</strong> Where does your team waste the most time? Where do things fall through the cracks? Those are your starting points, not technology',
+      '<strong>Have one honest conversation with your team this week:</strong> "What do you spend time on that feels like it should be easier?" Their answers will reveal exactly where to begin',
+      '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> It\'s designed for organizations at exactly this stage \u2014 we diagnose your specific situation and give you a step-by-step roadmap so you skip the guesswork entirely. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
+    ],
+  },
+];
+
+// ─── CATEGORY CONFIG ─────────────────────────────
+const CATEGORIES = {
+  operations: { label: 'Operations & Processes', max: 75, avgPct: 38, insight: 'Your team is spending significant time on manual processes that AI can streamline. RFI responses, BRE tracking, and board reporting are the biggest time sinks in economic development \u2014 and the easiest to fix.' },
+  data:       { label: 'Data & Systems', max: 25, avgPct: 42, insight: 'Disconnected systems are your silent productivity killer. When data doesn\'t flow between tools, staff waste hours re-entering information and making decisions with incomplete pictures.' },
+  team:       { label: 'Team & Culture', max: 85, avgPct: 35, insight: 'Your team\'s readiness is your biggest lever. 77% of organizations using AI have no written policy, leaving them exposed to inconsistent results. Tools alone won\'t help \u2014 your people need confidence, guidelines, and a clear path to get started.' },
+  strategy:   { label: 'Strategy & Leadership', max: 95, avgPct: 31, insight: 'Without leadership alignment and budget commitment, AI initiatives stall. 74% of organizations would move faster with clearer evidence of ROI \u2014 the barrier isn\'t willingness, it\'s clarity on where to start.' },
+};
+
+// ─── STATE ───────────────────────────────────────
+let currentQ = 0;
+let answers = {};
+let userData = {};
+
+// ─── FUNCTIONS ───────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pct = ((currentQ) / QUESTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  const textEl = document.getElementById('progressText');
+  if (currentQ > 0) {
+    textEl.textContent = Math.round(pct) + '% complete — ' + (QUESTIONS.length - currentQ) + ' questions left';
+    textEl.classList.add('visible');
+  } else {
+    textEl.classList.remove('visible');
+  }
+}
+
+function startAssessment() {
+  const name = document.getElementById('input-name').value.trim();
+  const email = document.getElementById('input-email').value.trim();
+  const org = document.getElementById('input-org').value.trim();
+
+  let valid = true;
+
+  if (!name) {
+    document.getElementById('input-name').classList.add('error');
+    document.getElementById('err-name').style.display = 'block';
+    valid = false;
+  } else {
+    document.getElementById('input-name').classList.remove('error');
+    document.getElementById('err-name').style.display = 'none';
+  }
+
+  if (!email || !email.includes('@') || !email.includes('.')) {
+    document.getElementById('input-email').classList.add('error');
+    document.getElementById('err-email').style.display = 'block';
+    valid = false;
+  } else {
+    document.getElementById('input-email').classList.remove('error');
+    document.getElementById('err-email').style.display = 'none';
+  }
+
+  if (!org) {
+    document.getElementById('input-org').classList.add('error');
+    document.getElementById('err-org').style.display = 'block';
+    valid = false;
+  } else {
+    document.getElementById('input-org').classList.remove('error');
+    document.getElementById('err-org').style.display = 'none';
+  }
+
+  if (!valid) return;
+
+  userData = { name, email, org };
+  currentQ = 0;
+  renderQuestion();
+  showScreen('question');
+  updateProgress();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-meta').textContent =
+    'Question ' + (currentQ + 1) + ' of ' + QUESTIONS.length + '  \u2022  ' + q.section;
+  document.getElementById('q-text').textContent = q.text;
+
+  const hintEl = document.getElementById('q-hint');
+  if (q.hint) {
+    hintEl.textContent = q.hint;
+    hintEl.style.display = 'block';
+  } else {
+    hintEl.style.display = 'none';
+  }
+
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+
+  if (q.type === 'text') {
+    // Open-ended text question
+    const div = document.createElement('div');
+    div.className = 'form-group';
+    const textarea = document.createElement('textarea');
+    textarea.id = 'text-answer';
+    textarea.placeholder = 'Type your answer here (optional)...';
+    textarea.value = answers[q.id] || '';
+    textarea.oninput = () => { answers[q.id] = textarea.value; };
+    div.appendChild(textarea);
+    container.appendChild(div);
+
+    // Text questions are always skippable
+    const nextBtn = document.getElementById('btn-next');
+    nextBtn.disabled = false;
+    nextBtn.textContent = (currentQ === QUESTIONS.length - 1) ? 'See My Results' : 'Next';
+    updateProgress();
+    return;
+  }
+
+  if (q.type === 'multi') {
+    const limit = q.maxSelections || 99;
+    const p = document.createElement('p');
+    p.className = 'multi-hint';
+    p.textContent = limit < 99 ? 'Select up to ' + limit : 'Select all that apply';
+    container.appendChild(p);
+  }
+
+  const existing = answers[q.id];
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option' + (q.type === 'multi' ? ' multi' : '');
+    btn.textContent = opt.text;
+
+    if (q.type === 'single') {
+      if (existing === i) btn.classList.add('selected');
+      btn.onclick = () => selectSingle(q.id, i);
+    } else {
+      if (Array.isArray(existing) && existing.includes(i)) btn.classList.add('selected');
+      btn.onclick = () => selectMulti(q.id, i, opt, q);
+    }
+
+    container.appendChild(btn);
+  });
+
+  // Update next button
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.disabled = (q.type === 'text') ? false : (answers[q.id] === undefined);
+  nextBtn.textContent = (currentQ === QUESTIONS.length - 1) ? 'See My Results' : 'Next';
+
+  updateProgress();
+}
+
+function selectSingle(qId, idx) {
+  answers[qId] = idx;
+  const btns = document.querySelectorAll('#q-options .option');
+  btns.forEach((b, i) => b.classList.toggle('selected', i === idx));
+  document.getElementById('btn-next').disabled = false;
+
+  // Auto-advance after brief visual feedback (reduces friction — research shows 15% drop per extra click)
+  setTimeout(() => { nextQuestion(); }, 200);
+}
+
+function selectMulti(qId, idx, opt, q) {
+  if (!Array.isArray(answers[qId])) answers[qId] = [];
+  const arr = answers[qId];
+  const limit = q.maxSelections || 99;
+
+  if (opt.exclusive) {
+    // Exclusive option, deselect everything else
+    answers[qId] = [idx];
+  } else if (arr.includes(idx)) {
+    answers[qId] = arr.filter(i => i !== idx);
+  } else {
+    // Remove any exclusive option first
+    const cleaned = arr.filter(i => !q.options[i].exclusive);
+    if (cleaned.length < limit) {
+      cleaned.push(idx);
+    }
+    answers[qId] = cleaned;
+  }
+
+  // Update UI
+  const btns = document.querySelectorAll('#q-options .option');
+  btns.forEach((b, i) => b.classList.toggle('selected', answers[qId].includes(i)));
+  document.getElementById('btn-next').disabled = (answers[qId].length === 0);
+}
+
+function nextQuestion() {
+  const q = QUESTIONS[currentQ];
+  if (q.type !== 'text' && answers[q.id] === undefined) return;
+
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+    showScreen('question');
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+  } else {
+    showScreen('welcome');
+    document.getElementById('progressBar').style.width = '0%';
+  }
+}
+
+function calculateScores() {
+  const catScores = { operations: 0, data: 0, team: 0, strategy: 0 };
+  let total = 0;
+
+  QUESTIONS.forEach(q => {
+    if (q.category === 'demo') return;
+    const ans = answers[q.id];
+    let pts = 0;
+
+    if (q.type === 'single' && ans !== undefined) {
+      pts = q.options[ans].points;
+    } else if (q.type === 'multi' && Array.isArray(ans)) {
+      ans.forEach(i => { pts += q.options[i].points; });
+      if (pts > q.maxPoints) pts = q.maxPoints;
+    }
+
+    catScores[q.category] += pts;
+    total += pts;
+  });
+
+  return { total, catScores };
+}
+
+function getTier(score) {
+  for (const t of TIERS) {
+    if (score >= t.min) return t;
+  }
+  return TIERS[TIERS.length - 1];
+}
+
+function showResults() {
+  const { total, catScores } = calculateScores();
+  const tier = getTier(total);
+
+  // Animated score counter (creates excitement on reveal)
+  const scoreEl = document.getElementById('r-score');
+  scoreEl.textContent = '0';
+  let counter = 0;
+  const step = Math.max(1, Math.floor(total / 40));
+  const scoreInterval = setInterval(() => {
+    counter += step;
+    if (counter >= total) { counter = total; clearInterval(scoreInterval); }
+    scoreEl.textContent = counter;
+  }, 30);
+
+  const tierEl = document.getElementById('r-tier');
+  tierEl.textContent = tier.label;
+  tierEl.style.background = tier.color + '18';
+  tierEl.style.color = tier.color;
+  document.getElementById('r-desc').textContent = tier.desc;
+
+  // Category breakdown
+  const breakdownEl = document.getElementById('r-breakdown');
+  breakdownEl.innerHTML = '';
+  const weakest = { cat: null, pct: 100 };
+
+  Object.entries(CATEGORIES).forEach(([key, cat]) => {
+    const score = catScores[key];
+    const pct = Math.round((score / cat.max) * 100);
+    if (pct < weakest.pct) { weakest.cat = key; weakest.pct = pct; }
+
+    const barColor = pct >= 70 ? '#059669' : pct >= 40 ? '#d97706' : '#b45309';
+    const statusLabel = pct >= 70 ? 'Strong' : pct >= 40 ? 'Needs Work' : 'Needs Attention';
+
+    const benchDiff = pct - cat.avgPct;
+    const benchText = benchDiff > 0
+      ? `You're ${benchDiff} points above the average EDO in this area`
+      : benchDiff < 0
+      ? `Most EDOs score ${cat.avgPct}% here — you're ${Math.abs(benchDiff)} points below average`
+      : `You're right at the average for EDOs in this area`;
+
+    const div = document.createElement('div');
+    div.className = 'category-bar';
+    div.innerHTML = `
+      <div class="category-label">
+        <span>${cat.label}</span>
+        <span>${score} / ${cat.max} (${pct}%) \u2014 <em style="color: ${barColor};">${statusLabel}</em></span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width: 0%; background: ${barColor}"></div>
+      </div>
+      <div class="benchmark-text">${benchText}</div>
+    `;
+    breakdownEl.appendChild(div);
+
+    // Animate bar
+    setTimeout(() => {
+      div.querySelector('.bar-fill').style.width = pct + '%';
+    }, 100);
+  });
+
+  // Weakest area callout
+  if (weakest.cat && weakest.pct < 70) {
+    const weakCard = document.getElementById('r-weakest');
+    weakCard.style.display = 'block';
+    document.getElementById('r-weakest-title').textContent =
+      'Your biggest gap: ' + CATEGORIES[weakest.cat].label + ' (' + weakest.pct + '%)';
+    document.getElementById('r-weakest-insight').textContent = CATEGORIES[weakest.cat].insight;
+  }
+
+  // Baby steps from the tier
+  const stepsTitle = document.getElementById('r-steps-title');
+  stepsTitle.textContent = tier.encouragement;
+  const recsEl = document.getElementById('r-recs');
+  recsEl.innerHTML = '';
+
+  tier.steps.forEach((step, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<strong>Step ' + (i + 1) + ':</strong> ' + step;
+    recsEl.appendChild(li);
+  });
+
+  // Personalize CTA based on tier (research shows 202% better conversion with tier-specific CTAs)
+  const ctaHeadline = document.getElementById('cta-headline');
+  const ctaBody = document.getElementById('cta-body');
+  const ctaSubtext = document.getElementById('cta-subtext');
+  const ctaSection = document.getElementById('r-cta');
+  if (total >= 225) {
+    ctaHeadline.textContent = 'You\'re Ahead. Let\'s Keep You There.';
+    ctaBody.innerHTML = 'You\'ve built what most organizations haven\'t. The <strong>AI Opportunity Assessment</strong> identifies which specific implementations deliver the highest return next \u2014 so you invest in impact, not guesswork.';
+    ctaSubtext.textContent = '30 minutes. We learn your situation, you learn how to accelerate. No pressure, no pitch.';
+  } else if (total >= 155) {
+    ctaHeadline.textContent = 'Momentum Is Good. Direction Is Better.';
+    ctaBody.innerHTML = 'You\'re further along than most \u2014 but effort without a roadmap means wasted time and budget. The <strong>AI Opportunity Assessment</strong> maps your specific bottlenecks in priority order, so your next investment actually delivers ROI.';
+    ctaSubtext.textContent = '30 minutes. We diagnose your situation, you get clarity on where to focus. No pressure, no pitch.';
+  } else if (total >= 85) {
+    ctaHeadline.textContent = 'The Gap Is Growing. Here\'s How to Close It.';
+    ctaBody.innerHTML = 'Every month without a plan, the gap between you and your peers gets wider. The <strong>AI Opportunity Assessment</strong> diagnoses your organization across four dimensions \u2014 operations, goals, team readiness, and guardrails \u2014 and delivers a prioritized roadmap showing exactly where to start.';
+    ctaSubtext.textContent = '30 minutes. We learn your situation, you get a clear path forward. No pressure, no pitch.';
+    ctaSection.style.background = '#78350f';
+  } else {
+    ctaHeadline.textContent = 'You Can\'t Afford to Wait. But You Can Afford to Start Smart.';
+    ctaBody.innerHTML = 'The organizations moving fastest right now aren\'t the biggest or best-funded \u2014 they\'re the ones that started with a clear diagnosis. The <strong>AI Opportunity Assessment</strong> gives you a step-by-step roadmap built for your specific organization, so you skip the guesswork and start closing the gap.';
+    ctaSubtext.textContent = '30 minutes. We diagnose where you are, you leave with a clear starting point. No pressure, no pitch.';
+    ctaSection.style.background = '#78350f';
+  }
+
+  // Update progress
+  document.getElementById('progressBar').style.width = '100%';
+
+  // Save data
+  saveResults(total, tier, catScores);
+
+  showScreen('results');
+}
+
+async function saveResults(total, tier, catScores) {
+  const orgtypeQ = QUESTIONS.find(q => q.id === 'orgtype');
+  const orgtypeIdx = answers['orgtype'];
+  const payload = {
+    ...userData,
+    answers: {},
+    total_score: total,
+    tier: tier.label,
+    category_scores: catScores,
+    org_type: (orgtypeQ && orgtypeIdx !== undefined) ? orgtypeQ.options[orgtypeIdx].text : 'Unknown',
+    open_question: answers['openquestion'] || '',
+    completed_at: new Date().toISOString(),
+  };
+
+  // Include readable answers
+  QUESTIONS.forEach(q => {
+    const ans = answers[q.id];
+    if (q.type === 'single' && ans !== undefined) {
+      payload.answers[q.id] = q.options[ans].text;
+    } else if (q.type === 'multi' && Array.isArray(ans)) {
+      payload.answers[q.id] = ans.map(i => q.options[i].text);
+    } else if (q.type === 'text' && ans) {
+      payload.answers[q.id] = ans;
+    }
+  });
+
+  // Save to Supabase if configured
+  if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
+    try {
+      await fetch(CONFIG.supabaseUrl + '/rest/v1/ed_scorecard_responses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': CONFIG.supabaseKey,
+          'Authorization': 'Bearer ' + CONFIG.supabaseKey,
+          'Prefer': 'return=minimal',
+        },
+        body: JSON.stringify({
+          name: payload.name,
+          email: payload.email,
+          organization: payload.org,
+          org_type: payload.org_type,
+          answers: payload.answers,
+          total_score: payload.total_score,
+          tier: payload.tier,
+          category_scores: payload.category_scores,
+          open_question: payload.open_question,
+          completed_at: payload.completed_at,
+        }),
+      });
+    } catch (e) {
+      console.log('Supabase save skipped:', e.message);
+    }
+  }
+
+  // Always log to console for debugging
+  console.log('Assessment complete:', payload);
+}
+
+// Clear error styling on input
+document.querySelectorAll('.form-group input').forEach(input => {
+  input.addEventListener('input', () => {
+    input.classList.remove('error');
+    const errEl = input.parentElement.querySelector('.error-msg');
+    if (errEl) errEl.style.display = 'none';
+  });
+});
+
+// Allow Enter key on welcome form
+document.querySelectorAll('#screen-welcome input').forEach(input => {
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startAssessment();
+  });
+});
+
+// Share functions
+function getShareText() {
+  const { total } = calculateScores();
+  const pct = Math.round((total / 280) * 100);
+  const tier = getTier(total);
+  // Aspirational framing — nobody wants to share "I'm At Risk"
+  if (total >= 225) {
+    return `Just took the AI Readiness Scorecard for Economic Development and scored in the top tier.\n\nThe biggest insight? Even organizations ahead of the curve have integration gaps between their AI tools.\n\nIf you work in economic development, this is worth 3 minutes of your time.`;
+  } else if (total >= 155) {
+    return `I just took the AI Readiness Scorecard for Economic Development.\n\nHonest result: we have momentum, but there are clear gaps between where we are and where we need to be. The breakdown by category was eye-opening.\n\nWorth 3 minutes if you're in ED and wondering where your org actually stands.`;
+  } else {
+    return `I just took the AI Readiness Scorecard for Economic Development.\n\nThe result was a wake-up call — and honestly, that's exactly why I took it. You can't fix what you don't measure.\n\nIf you're in economic development and haven't assessed where your organization stands on AI, this is worth 3 minutes.`;
+  }
+}
+
+function copyScore() {
+  const text = getShareText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-share');
+    btn.classList.add('copied');
+    document.getElementById('share-icon').textContent = '\u2713';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      document.getElementById('share-icon').textContent = '\uD83D\uDCCB';
+    }, 2000);
+  }).catch(() => {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+  });
+}
+
+function shareLinkedIn() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${text}`, '_blank', 'width=600,height=600');
+}
+</script>
+
+</body>
+</html>
