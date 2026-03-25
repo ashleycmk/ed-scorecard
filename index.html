@@ -545,6 +545,15 @@
       text-align: center;
       margin-top: 12px;
     }
+
+    /* Partner co-branding (welcome screen only) */
+    .partner-badge {
+      font-size: 12px;
+      color: var(--text-light);
+      text-align: center;
+      margin: 16px 0 0 0;
+      letter-spacing: 0.3px;
+    }
   </style>
 </head>
 <body>
@@ -572,6 +581,7 @@
           <li>Personalized results with your next 3 steps</li>
           <li>No jargon, no judgment, just clarity</li>
         </ul>
+        <p class="partner-badge">In partnership with <strong>Be The Movement</strong></p>
         <hr style="border:none; border-top:1px solid var(--border); margin: 24px 0;">
         <div class="form-group">
           <label for="input-name">Your Name</label>
@@ -638,8 +648,8 @@
         <h3>Where Organizations Like Yours Stand</h3>
         <ul class="rec-list">
           <li><strong>68%</strong> of small businesses now use AI in some capacity &mdash; but only <strong>1%</strong> have mature deployments that deliver real value (U.S. Chamber of Commerce, 2025)</li>
-          <li><strong>74%</strong> of organizations would adopt AI faster with clearer evidence of ROI. The barrier isn't willingness &mdash; it's knowing where to start (PayPal / Reimagine Main Street, 2025)</li>
-          <li><strong>77%</strong> of organizations using AI have no written policy, leaving them exposed to data risks and inconsistent results (Digital Applied, 2026)</li>
+          <li>The most common barrier to AI adoption isn't willingness &mdash; it's knowing where to start. Most organizations want to move faster; they just need a clear picture of where they actually are</li>
+          <li>Most organizations using AI have no written policy, leaving staff to make inconsistent decisions without guardrails &mdash; and creating real data exposure risk</li>
           <li><strong>61%</strong> say data limitations are their biggest barrier to AI. Most don't need more data &mdash; they need better access to what they already have (PwC, 2025)</li>
         </ul>
       </div>
@@ -668,7 +678,7 @@
 
       <div class="footer">
         <p>&copy; 2026 Blane Canada AI &middot; <a href="https://blanecanada.com">blanecanada.com</a></p>
-        <p>In partnership with <a href="https://bethemovement.us">Next Move Group</a></p>
+        <p id="partner-line">In partnership with <a href="https://bethemovement.us" id="partner-link">Next Move Group</a></p>
       </div>
     </div>
 
@@ -678,11 +688,38 @@
 // ─── CONFIGURATION ───────────────────────────────
 const CONFIG = {
   // Supabase (optional, uncomment and fill in to enable data persistence)
-  // supabaseUrl: 'https://xkfkuzltopcpciusvikx.supabase.co',
-  // supabaseKey: 'YOUR_ANON_KEY_HERE',
+  supabaseUrl: 'https://gfudzepvfpbguxfkodth.supabase.co',
+  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdmdWR6ZXB2ZnBiZ3V4ZmtvZHRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk1OTAzMTcsImV4cCI6MjA2NTE2NjMxN30.t4ZQ8jBSe07_0tA8_UBYk3iPwu6RzFwBL9PWihSbOdA',
 
   calLink: 'https://cal.com/team/blanecanada/discoverycall',
 };
+
+// ─── PARTNER BRANDING ─────────────────────────────
+const PARTNERS = {
+  'nmg':      'Next Move Group',
+  'chad':     'Next Move Group',
+  'aha':      'AHA Creative',
+  'linkedin': null,  // null = hide partner line entirely
+};
+
+const partnerParam = new URLSearchParams(window.location.search).get('partner');
+const partnerName = partnerParam !== null
+  ? (partnerParam in PARTNERS ? PARTNERS[partnerParam] : null)
+  : 'Next Move Group';  // default when no param
+
+document.addEventListener('DOMContentLoaded', () => {
+  const partnerLine = document.getElementById('partner-line');
+  if (!partnerLine) return;
+  if (partnerName === null) {
+    partnerLine.style.display = 'none';
+  } else {
+    document.getElementById('partner-link').textContent = partnerName;
+  }
+});
+
+// ─── REFERRAL TRACKING ───────────────────────────
+// Read ?ref=nmg (or any partner code) from URL on page load — stored silently, never shown to user
+const referralSource = new URLSearchParams(window.location.search).get('ref') || '';
 
 // ─── QUESTIONS ───────────────────────────────────
 // Order follows "aha moment" pattern: start positive → escalate to gaps → end aspirational
@@ -899,31 +936,31 @@ const QUESTIONS = [
 const TIERS = [
   {
     min: 225, label: 'AI Leader',
-    desc: 'You\'re operating ahead of the vast majority of organizations in economic development. You\'ve made AI a strategic priority, and it shows in your systems, your team, and your leadership. The question now isn\'t whether to invest in AI \u2014 it\'s how to accelerate what\'s already working and stay ahead.',
+    desc: 'You\'ve done the work most organizations are still talking about. AI is integrated across your operation, your leadership is aligned, and you have real results to point to. That\'s not common, and it\'s not accidental. Where leaders go next isn\'t more tools. It\'s building defensible advantage that competitors can\'t replicate in six months. That\'s a strategy conversation worth having.',
     color: '#059669',
     encouragement: 'You\'re ahead. Here\'s how to stay there:',
     steps: [
-      '<strong>Audit your current AI tools for integration gaps.</strong> Most organizations at your level use 3\u20135 tools that don\'t talk to each other \u2014 connecting them multiplies their value (McKinsey, 2025)',
+      '<strong>Audit your current AI tools for integration gaps.</strong> Most organizations at your level use 3\u20135 tools that don\'t talk to each other \u2014 connecting them multiplies their value without buying anything new.',
       '<strong>Document your wins with specific metrics</strong> \u2014 hours saved, costs reduced, decisions improved. These become your business case for the next investment AND proof points for your board',
       '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> We\'ll review your scorecard results, identify which implementations deliver the highest return next, and build a prioritized roadmap \u2014 yours to keep whether you work with us or not. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
     ],
   },
   {
     min: 155, label: 'Building Momentum',
-    desc: 'You\'ve started moving, and that matters. You have pieces in place that most organizations are still building. But here\'s the reality: momentum without direction means effort without results. The gap between "using AI" and "getting real ROI from AI" is where most organizations stall.',
+    desc: 'You\'ve moved past the "what is AI" conversation and into the "what do we do with it" conversation. That\'s exactly the right place to be. You have AI awareness across leadership, some early adoption, and enough experience to know what doesn\'t work yet. That knowledge is underrated. It\'s the filter most organizations are still trying to build. What opens at this stage isn\'t more tools. It\'s a prioritization decision: which one or two AI applications would have compounding impact across your whole operation?',
     color: '#1a7a4a',
     encouragement: 'You have momentum. Turn it into results:',
     steps: [
-      '<strong>Pick your single biggest time-wasting workflow and redesign it</strong> before selecting any new tool. Workflow redesign delivers higher ROI than tool adoption alone (McKinsey, 2025)',
+      '<strong>Pick your single biggest time-wasting workflow and redesign it</strong> before selecting any new tool. Workflow redesign consistently delivers higher ROI than tool adoption alone \u2014 the tool serves the process, not the other way around.',
       '<strong>Set one measurable 90-day goal:</strong> "reduce board report prep from 2 weeks to 2 days" or "cut RFI response time by 50%." Specific targets create accountability',
       '<strong>Book a 30-minute AI Opportunity Assessment discovery call.</strong> We\'ll review your scorecard results, map your specific bottlenecks in priority order, and show you where to focus first for measurable results within 90 days. <a href="https://cal.com/team/blanecanada/discoverycall" target="_blank" style="color: var(--accent); font-weight: 600;">Schedule yours here \u2192</a>',
     ],
   },
   {
-    min: 85, label: 'Falling Behind',
-    desc: 'While you\'ve been figuring out where to start, peer organizations have been moving. That\'s not a judgment \u2014 it\'s the reality of a market that\'s accelerating fast. Your staff is spending hours on tasks that AI handles in minutes. Your board is asking about AI and getting unclear answers. The good news: organizations at this stage see the most dramatic improvements because the low-hanging fruit hasn\'t been picked yet. But waiting longer makes the gap harder to close.',
+    min: 85, label: 'Building Your Edge',
+    desc: 'Most organizations are exactly where you are. And most of the ones pulling ahead started here in the last 18 months. You have leadership attention on AI, which is the prerequisite for everything else. Organizations without that spend years in committee. You\'re past that. What unlocks at this stage is your first real AI win. Not a strategy document. A win. One process made faster, one decision made clearer, one hour per week given back to your team. That win becomes the proof of concept that opens the rest of the organization.',
     color: '#d97706',
-    encouragement: 'The gap is growing. Here\'s how to close it:',
+    encouragement: 'You have the foundation. Here\'s what to build next:',
     steps: [
       '<strong>This week: list the 3 tasks that eat the most staff time.</strong> These are your quick wins \u2014 the places where AI saves time immediately, no big investment required',
       '<strong>Try one AI tool for something simple this month</strong> \u2014 drafting a board report, summarizing meeting notes, responding to an RFI. Let results build confidence across your team',
@@ -931,10 +968,10 @@ const TIERS = [
     ],
   },
   {
-    min: 0, label: 'At Risk',
-    desc: 'Your organization is significantly behind in AI readiness, and every month that passes widens the gap. Staff are doing manually what AI could handle in minutes. Boards are asking about AI and getting unclear answers. Peer organizations are pulling ahead. This isn\'t about being bad at technology \u2014 it\'s about not having a clear starting point. That\'s fixable, but it needs to happen now.',
+    min: 0, label: 'Your Biggest Opportunity',
+    desc: 'You\'re at the starting line, which means you have something organizations further along don\'t: a clean slate. No bad architecture to undo, no AI experiments that didn\'t work out, no team habits to rewrite. You\'re asking the right questions. Taking this assessment puts you ahead of the majority of organizations who are still waiting to see what happens before they act. The organizations that pull ahead from this stage aren\'t the ones that invest the most. They\'re the ones that find the right first move.',
     color: '#b45309',
-    encouragement: 'You need a starting point. Here it is:',
+    encouragement: 'You have the most to gain. Here\'s how to start fast:',
     steps: [
       '<strong>Don\'t try to learn AI \u2014 start by listing your pain points.</strong> Where does your team waste the most time? Where do things fall through the cracks? Those are your starting points, not technology',
       '<strong>Have one honest conversation with your team this week:</strong> "What do you spend time on that feels like it should be easier?" Their answers will reveal exactly where to begin',
@@ -945,10 +982,10 @@ const TIERS = [
 
 // ─── CATEGORY CONFIG ─────────────────────────────
 const CATEGORIES = {
-  operations: { label: 'Operations & Processes', max: 75, avgPct: 38, insight: 'Your team is spending significant time on manual processes that AI can streamline. RFI responses, BRE tracking, and board reporting are the biggest time sinks in economic development \u2014 and the easiest to fix.' },
-  data:       { label: 'Data & Systems', max: 25, avgPct: 42, insight: 'Disconnected systems are your silent productivity killer. When data doesn\'t flow between tools, staff waste hours re-entering information and making decisions with incomplete pictures.' },
-  team:       { label: 'Team & Culture', max: 85, avgPct: 35, insight: 'Your team\'s readiness is your biggest lever. 77% of organizations using AI have no written policy, leaving them exposed to inconsistent results. Tools alone won\'t help \u2014 your people need confidence, guidelines, and a clear path to get started.' },
-  strategy:   { label: 'Strategy & Leadership', max: 95, avgPct: 31, insight: 'Without leadership alignment and budget commitment, AI initiatives stall. 74% of organizations would move faster with clearer evidence of ROI \u2014 the barrier isn\'t willingness, it\'s clarity on where to start.' },
+  operations: { label: 'Operations & Processes', max: 75, avgPct: 38, insight: 'Manual processes are the highest-ROI target for AI. Not because they\'re the most exciting, but because they\'re the most measurable. Every hour your team saves is a number you can point to. The organizations moving fastest at your stage pick ONE manual process and redesign it completely before looking anywhere else. RFI responses, BRE tracking, and board reporting are the three highest-frequency targets in economic development.' },
+  data:       { label: 'Data & Systems', max: 25, avgPct: 42, insight: 'Your data is more ready than you think. The AI applications that deliver the clearest ROI use data your team already generates every day: visit notes, prospect records, grant data. The bottleneck isn\'t data quality. It\'s access: the right person seeing the right information at the right moment. Disconnected systems aren\'t just an IT problem. They\'re a decision-making problem.' },
+  team:       { label: 'Team & Culture', max: 85, avgPct: 35, insight: 'Your team\'s readiness is your biggest lever, and it doesn\'t require buy-in from everyone to start moving. Organizations that create one AI champion with a clear use case see adoption spread faster than any training program. The first step isn\'t policy or tools. It\'s identifying one person ready to go first and giving them permission to experiment.' },
+  strategy:   { label: 'Strategy & Leadership', max: 95, avgPct: 31, insight: 'Leadership alignment is the prerequisite for everything else. Organizations with a clear AI priority, even a rough one, move significantly faster than those still exploring broadly. The next step isn\'t more research. It\'s a 30-minute conversation to translate "we should do something about AI" into a specific, sequenced list of three things to try first. That list changes everything.' },
 };
 
 // ─── STATE ───────────────────────────────────────
@@ -1012,7 +1049,7 @@ function startAssessment() {
 
   if (!valid) return;
 
-  userData = { name, email, org };
+  userData = { name, email, org, referral_source: referralSource };
   currentQ = 0;
   renderQuestion();
   showScreen('question');
@@ -1274,15 +1311,13 @@ function showResults() {
     ctaBody.innerHTML = 'You\'re further along than most \u2014 but effort without a roadmap means wasted time and budget. The <strong>AI Opportunity Assessment</strong> maps your specific bottlenecks in priority order, so your next investment actually delivers ROI.';
     ctaSubtext.textContent = '30 minutes. We diagnose your situation, you get clarity on where to focus. No pressure, no pitch.';
   } else if (total >= 85) {
-    ctaHeadline.textContent = 'The Gap Is Growing. Here\'s How to Close It.';
-    ctaBody.innerHTML = 'Every month without a plan, the gap between you and your peers gets wider. The <strong>AI Opportunity Assessment</strong> diagnoses your organization across four dimensions \u2014 operations, goals, team readiness, and guardrails \u2014 and delivers a prioritized roadmap showing exactly where to start.';
+    ctaHeadline.textContent = 'You Have the Foundation. Here\'s What to Build Next.';
+    ctaBody.innerHTML = 'You have leadership engagement and the awareness to take this assessment. That puts you ahead of the organizations still in "we should do something about AI" mode. The <strong>AI Opportunity Assessment</strong> takes you from awareness to a prioritized roadmap: specific, sequenced, and built for your organization. The first win is closer than you think.';
     ctaSubtext.textContent = '30 minutes. We learn your situation, you get a clear path forward. No pressure, no pitch.';
-    ctaSection.style.background = '#78350f';
   } else {
-    ctaHeadline.textContent = 'You Can\'t Afford to Wait. But You Can Afford to Start Smart.';
-    ctaBody.innerHTML = 'The organizations moving fastest right now aren\'t the biggest or best-funded \u2014 they\'re the ones that started with a clear diagnosis. The <strong>AI Opportunity Assessment</strong> gives you a step-by-step roadmap built for your specific organization, so you skip the guesswork and start closing the gap.';
+    ctaHeadline.textContent = 'You Have the Most to Gain. Here\'s How to Start Fast.';
+    ctaBody.innerHTML = 'You\'re asking the right question at the right time. The organizations that move fastest from this stage aren\'t the biggest. They\'re the ones that start with a clear diagnosis instead of guessing. The <strong>AI Opportunity Assessment</strong> gives you that: a specific picture of where you are across four dimensions and a prioritized roadmap for where to start.';
     ctaSubtext.textContent = '30 minutes. We diagnose where you are, you leave with a clear starting point. No pressure, no pitch.';
-    ctaSection.style.background = '#78350f';
   }
 
   // Update progress
@@ -1341,6 +1376,7 @@ async function saveResults(total, tier, catScores) {
           tier: payload.tier,
           category_scores: payload.category_scores,
           open_question: payload.open_question,
+          referral_source: payload.referral_source || '',
           completed_at: payload.completed_at,
         }),
       });
@@ -1374,7 +1410,7 @@ function getShareText() {
   const { total } = calculateScores();
   const pct = Math.round((total / 280) * 100);
   const tier = getTier(total);
-  // Aspirational framing — nobody wants to share "I'm At Risk"
+  // Aspirational framing — share text uses growth-oriented tier names
   if (total >= 225) {
     return `Just took the AI Readiness Scorecard for Economic Development and scored in the top tier.\n\nThe biggest insight? Even organizations ahead of the curve have integration gaps between their AI tools.\n\nIf you work in economic development, this is worth 3 minutes of your time.`;
   } else if (total >= 155) {
