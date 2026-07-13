@@ -1,5 +1,7 @@
 # ED Scorecard — ACTIVE BUILD
 
+**This tool is exclusively for the NMG/Chad Chancellor partnership. Do not modify for general Blane Canada use. See `../blane-canada-ai-readiness/` for the general-audience version.**
+
 **Live at:** blanecanada-ai-scorecard.netlify.app
 **Stack:** Single HTML/JS/CSS file, no framework, no build step
 **Supabase project:** `gfudzepvfpbguxfkodth`
