@@ -1,11 +1,10 @@
 # ED Scorecard — ACTIVE BUILD
 
-**This tool is exclusively for the NMG/Chad Chancellor partnership. Do not modify for general Blane Canada use. See `../blane-canada-ai-readiness/` for the general-audience version.**
+**This is the partner-channel build of the scorecard. Do not modify it for general Blane Canada use — see `../blane-canada-ai-readiness/` for the general-audience version.**
 
 **Live at:** blanecanada-ai-scorecard.netlify.app
 **Stack:** Single HTML/JS/CSS file, no framework, no build step
 **Supabase project:** `gfudzepvfpbguxfkodth`
-**Channel:** Chad/NMG partnership (Next Move Group)
 
 ---
 
@@ -29,7 +28,7 @@ All code is in `index.html`. Structure:
 - CSS: Lines 1-530 (styles, responsive layout)
 - HTML: Lines 530-686 (4 screens: welcome, question, results + footer)
 - JS: Lines 687-1429
-  - `CONFIG`: Supabase URL + anon key, Cal.com link
+  - `CONFIG`: Supabase URL + publishable key, Cal.com link
   - `QUESTIONS`: 12 scored questions + 2 unscored (org type + open question)
   - `TIERS`: 4 tiers with tier label, desc, encouragement, 3 baby steps
   - `CATEGORIES`: 4 categories with label, max points, avg benchmark, insight copy
@@ -48,11 +47,11 @@ All code is in `index.html`. Structure:
 
 Tier thresholds: AI Leader (225+), Building Momentum (155-224), Building Your Edge (85-154), Your Biggest Opportunity (0-84)
 
-## Partner Tracking
+## Referral and Co-branding Parameters
 
-`?ref=nmg` (or any value) is captured from the URL on page load and stored in `referral_source` on every Supabase write.
+`?ref=` is captured from the URL on page load and stored in `referral_source` on every Supabase write, so submissions can be attributed to the channel that sent them.
 
-`?partner=` controls footer branding at runtime via the `PARTNERS` config object (no redeploy needed per partner). Supported values: `nmg`, `chad` (both show Next Move Group), `aha` (AHA Creative), `linkedin` (hides the partner line). Default (no param) shows Next Move Group. Adding a new partner = one line in the PARTNERS object + redeploy.
+`?partner=` controls footer co-branding at runtime via the `PARTNERS` config object in `index.html` (no redeploy needed to switch between values already configured there). The set of supported values lives in that object; adding a new one is a single entry plus a redeploy.
 
 ## Deployment
 
@@ -69,8 +68,8 @@ git push
 Table: `ed_scorecard_responses`
 Fields: id, created_at, name, email, organization, org_type, total_score, tier, category_scores (jsonb), answers (jsonb), open_question, referral_source, completed_at
 
-RLS: anon INSERT allowed (public scorecard). Authenticated SELECT allowed (Ashley reads data).
+RLS: anon INSERT allowed (public scorecard). Authenticated SELECT allowed (owner reads data).
 
 ## Data Exports
 
-Query via Supabase dashboard (project `gfudzepvfpbguxfkodth`) or via REST API with service role key.
+Query via Supabase dashboard (project `gfudzepvfpbguxfkodth`) or via REST API with the service role key.
